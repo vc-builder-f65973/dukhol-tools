@@ -123,15 +123,17 @@ wc_ph:"Ketik atau tempel teks Anda di sini",wc_out:"Kata: {w} | Karakter: {c} | 
 pw_len:"Panjang",gen:"Buat",copy:"Salin",qr_ph:"https://example.com",
 p_h1:"Privasi",p_body:"File dan teks yang Anda masukkan diproses di browser Anda dan tidak kami simpan. Iklan pihak ketiga mungkin muncul dan dapat menggunakan cookie."}
 };
+var X={en:{about:"About",contact:"Contact",terms:"Terms"},ar:{about:"من نحن",contact:"تواصل معنا",terms:"الشروط"},ur:{about:"ہمارے بارے میں",contact:"رابطہ",terms:"شرائط"},fr:{about:"À propos",contact:"Contact",terms:"Conditions"},es:{about:"Acerca de",contact:"Contacto",terms:"Términos"},tr:{about:"Hakkında",contact:"İletişim",terms:"Şartlar"},hi:{about:"हमारे बारे में",contact:"संपर्क",terms:"शर्तें"},id:{about:"Tentang",contact:"Kontak",terms:"Ketentuan"}};
+for(var xl in X)for(var xk in X[xl])D[xl][xk]=X[xl][xk];
 var lang="en";
 try{var q=new URLSearchParams(location.search).get("lang");var s=q||localStorage.getItem("lang");if(s&&D[s])lang=s;if(q&&D[q])localStorage.setItem("lang",q)}catch(e){}
 function T(k,v){var s=(D[lang]&&D[lang][k])||D.en[k]||k;if(v)for(var x in v)s=s.replace("{"+x+"}",v[x]);return s}
 window.T=T;window.LANG=lang;
 var h=document.documentElement;h.lang=lang;h.dir=RTL[lang]?"rtl":"ltr";
-function apply(){
+function apply(){document.querySelectorAll(".en-only").forEach(function(e){if(lang!=="en")e.style.display="none"});
 document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=T(e.getAttribute("data-i18n"))});
 document.querySelectorAll("[data-ph]").forEach(function(e){e.placeholder=T(e.getAttribute("data-ph"))});
-var tt=document.querySelector("h1[data-i18n]");if(tt)document.title=tt.textContent+" | "+T("brand");
+var tt=document.querySelector("h1[data-i18n]");if(tt&&lang!=="en")document.title=tt.textContent+" | "+T("brand");
 var sel=document.getElementById("lang");if(sel){sel.innerHTML="";Object.keys(L).forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=L[c];if(c===lang)o.selected=true;sel.appendChild(o)});sel.onchange=function(){try{localStorage.setItem("lang",sel.value)}catch(e){}location.href=location.pathname+"?lang="+sel.value}}
 document.querySelectorAll("a[data-lk]").forEach(function(a){a.href=a.getAttribute("data-lk")+(lang==="en"?"":"?lang="+lang)});
 }
