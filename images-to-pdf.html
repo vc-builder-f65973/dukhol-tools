@@ -1,0 +1,25 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dukhol</title><meta name="description" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
+<!-- ADSENSE_SNIPPET -->
+</head><body><header><div class="wrap bar"><a class="logo" href="index.html" data-lk="index.html"><span data-i18n="brand">Dukhol</span><i></i></a><select id="lang" aria-label="Language"></select></div></header><main class="wrap"><a class="back" href="index.html" data-lk="index.html"><span class="arr">&larr;</span> <span data-i18n="all"></span></a><h1 data-i18n="t_images_to_pdf"></h1><p class="lead" data-i18n="d_images_to_pdf"></p><section class="tool"><input id="f" type="file" accept="image/*" multiple><div class="out" id="o" data-i18n="pick_imgs"></div><button id="b" data-i18n="create_pdf"></button> <a id="dl" download="images.pdf" style="display:none" class="btn" data-i18n="dl_pdf"></a></section><!-- AD_SLOT --></main><footer><div class="wrap foot"><span data-i18n="foot"></span><a href="privacy.html" data-lk="privacy.html" data-i18n="priv"></a></div></footer><script>
+const f=document.getElementById('f'),o=document.getElementById('o');
+function load(file){return new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);c.toBlob(b=>b.arrayBuffer().then(a=>r({w:im.width,h:im.height,d:new Uint8Array(a)})),'image/jpeg',0.92)};im.src=URL.createObjectURL(file)})}
+b.onclick=async()=>{const fs=[...f.files];if(!fs.length){o.textContent=T('pick_first');return}o.textContent=T('busy');
+const imgs=[];for(const x of fs)imgs.push(await load(x));
+const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+function add(p){const u=typeof p==='string'?enc.encode(p):p;parts.push(u);len+=u.length}
+function obj(n,fn){offs[n]=len;add(n+' 0 obj\n');fn();add('\nendobj\n')}
+add('%PDF-1.4\n');
+const N=imgs.length;
+obj(1,()=>add('<< /Type /Catalog /Pages 2 0 R >>'));
+obj(2,()=>add('<< /Type /Pages /Kids ['+imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+N+' >>'));
+imgs.forEach((im,i)=>{const p=3+i*3;
+obj(p,()=>add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+im.w+' '+im.h+'] /Resources << /XObject << /Im0 '+(p+1)+' 0 R >> >> /Contents '+(p+2)+' 0 R >>'));
+obj(p+1,()=>{add('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.d.length+' >>\nstream\n');add(im.d);add('\nendstream')});
+const cs='q '+im.w+' 0 0 '+im.h+' 0 0 cm /Im0 Do Q';
+obj(p+2,()=>add('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'))});
+const total=2+N*3;const xr=len;
+add('xref\n0 '+(total+1)+'\n0000000000 65535 f \n');
+for(let n=1;n<=total;n++)add(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+add('trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+const blob=new Blob(parts,{type:'application/pdf'});const a=document.getElementById('dl');a.href=URL.createObjectURL(blob);a.style.display='inline-block';o.textContent=T('pages_done',{n:N})};
+</script></body></html>
